@@ -2,8 +2,119 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* =========================================================
+   SIPERKAS Visual Design Tokens (dari Prototipe UI)
+   Default: Biru Akademik | Opsional: data-theme="slate" / "emerald"
+   ========================================================= */
+:root {
+    --brand-50: #eff6ff;
+    --brand-100: #dbeafe;
+    --brand-500: #3b82f6;
+    --brand-600: #2563eb;
+    --brand-700: #1d4ed8;
+    --brand-900: #1e3a8a;
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #475569;
+    --sidebar-heading: #0f172a;
+    --sidebar-border: #e2e8f0;
+    --sidebar-active-bg: #eff6ff;
+    --sidebar-active-text: #1d4ed8;
+    --sidebar-hover: #f8fafc;
+}
+
+body[data-theme="slate"] {
+    --brand-50: #eef2ff;
+    --brand-100: #e0e7ff;
+    --brand-500: #6366f1;
+    --brand-600: #4f46e5;
+    --brand-700: #4338ca;
+    --brand-900: #1e1b4b;
+    --sidebar-bg: #0f172a;
+    --sidebar-text: #94a3b8;
+    --sidebar-heading: #f8fafc;
+    --sidebar-border: #1e293b;
+    --sidebar-active-bg: #1e293b;
+    --sidebar-active-text: #818cf8;
+    --sidebar-hover: #1e293b;
+}
+
+body[data-theme="emerald"] {
+    --brand-50: #ecfdf5;
+    --brand-100: #d1fae5;
+    --brand-500: #10b981;
+    --brand-600: #059669;
+    --brand-700: #047857;
+    --brand-900: #064e3b;
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #475569;
+    --sidebar-heading: #064e3b;
+    --sidebar-border: #e2e8f0;
+    --sidebar-active-bg: #ecfdf5;
+    --sidebar-active-text: #047857;
+    --sidebar-hover: #f8fafc;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+.bg-brand { background-color: var(--brand-600); }
+.bg-brand-soft { background-color: var(--brand-50); }
+.bg-brand-dark { background-color: var(--brand-900); }
+.hover-bg-brand:hover { background-color: var(--brand-700); }
+.text-brand { color: var(--brand-600); }
+.text-brand-dark { color: var(--brand-700); }
+.border-brand { border-color: var(--brand-600); }
+.ring-brand:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--brand-100);
+    border-color: var(--brand-500);
+}
+
+.app-sidebar {
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    border-color: var(--sidebar-border);
+}
+.app-sidebar-title { color: var(--sidebar-heading); }
+.app-nav-item {
+    color: var(--sidebar-text);
+    transition: all 0.15s ease;
+}
+.app-nav-item:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--sidebar-heading);
+}
+.app-nav-item.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    font-weight: 600;
+}
+
+.fade-in {
+    animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
