@@ -27,13 +27,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.laporan.show', $data);
     })->name('laporan.show');
 
-    // Placeholder sementara agar link di sidebar tidak error
-    Route::get('/master', function () {
-        return 'Halaman Master Data (bagian Nayla)';
+       Route::get('/master', function () {
+        return view('admin.master.index', siperkasAdminDummyData());
     })->name('master.index');
 
     Route::get('/profil', function () {
-        return 'Halaman Profil Admin (bagian Nayla)';
+        return view('admin.profil', siperkasAdminDummyData());
     })->name('profil');
 });
 
@@ -112,10 +111,10 @@ function siperkasAdminDummyData(): array
             ['id' => 4, 'nama' => 'Furnitur'],
             ['id' => 5, 'nama' => 'AC'],
         ],
-        'lokasis' => [
-            ['id' => 1, 'nama' => 'Gedung A - Ruang 203'],
-            ['id' => 2, 'nama' => 'Gedung A - Koridor Utara'],
-            ['id' => 3, 'nama' => 'Gedung B - Toilet Pria'],
+                'lokasis' => [
+            ['id' => 1, 'nama' => 'Gedung A - Ruang 203', 'gedung' => 'Gedung A', 'lantai' => 2, 'ruangan' => 'Ruang 203'],
+            ['id' => 2, 'nama' => 'Gedung A - Koridor Utara', 'gedung' => 'Gedung A', 'lantai' => 1, 'ruangan' => 'Koridor Utara'],
+            ['id' => 3, 'nama' => 'Gedung B - Toilet Pria', 'gedung' => 'Gedung B', 'lantai' => 1, 'ruangan' => 'Toilet Pria'],
         ],
         'users' => [],
         'petugasList' => [
