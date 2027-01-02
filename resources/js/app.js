@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => toast.remove(), 3000);
     };
 
-    // 6. Delete Confirmation Modal (Mahasiswa)
+    // 6. Generic Modal Controls (Delete / Reject / Add Master)
     const openModalById = (id) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -107,6 +107,10 @@ document.addEventListener('DOMContentLoaded', () => {
         el.classList.remove('flex');
     };
 
+    document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => openModalById(btn.getAttribute('data-open-modal')));
+    });
+
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => closeModalEl(btn.closest('[data-modal]')));
     });
@@ -117,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Delete Modal (Mahasiswa)
     let pendingDeleteTarget = null;
     document.querySelectorAll('[data-open-delete]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -139,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 7. Pill Status Filter (Laporan Saya)
+    // 7. Pill Filter (Mahasiswa Laporan Saya & Petugas Tugas Saya)
     document.querySelectorAll('[data-pill-filter-group]').forEach((group) => {
         const buttons = group.querySelectorAll('[data-pill-status]');
         const itemsSelector = group.getAttribute('data-pill-filter-group');
@@ -176,13 +181,71 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 8. Demo Login & Forms (Simulasi UI Mahasiswa)
+    // 8. Admin Table Search & Filter
+    const searchInput = document.getElementById('laporan-search');
+    const statusSelect = document.getElementById('laporan-status-filter');
+    const katSelect = document.getElementById('laporan-category-filter');
+    const filterItems = document.querySelectorAll('[data-filter-item]');
+    const emptyFilter = document.getElementById('laporan-empty-filter');
+
+    const applyTableFilter = () => {
+        if (!filterItems.length) return;
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const st = statusSelect?.value || 'all';
+        const kat = katSelect?.value || 'all';
+        let visible = 0;
+
+        filterItems.forEach((el) => {
+            const hay = (el.getAttribute('data-search') || '').toLowerCase();
+            const rSt = el.getAttribute('data-status') || '';
+            const rKat = el.getAttribute('data-category') || '';
+            const show = (!q || hay.includes(q)) && (st === 'all' || rSt === st) && (kat === 'all' || rKat === kat);
+            el.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+
+        if (emptyFilter) emptyFilter.classList.toggle('hidden', visible > 0);
+    };
+
+    searchInput?.addEventListener('input', applyTableFilter);
+    statusSelect?.addEventListener('change', applyTableFilter);
+    katSelect?.addEventListener('change', applyTableFilter);
+
+    // 9. Admin Master Tabs
+    document.querySelectorAll('[data-tab-trigger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab-trigger');
+            document.querySelectorAll('[data-tab-trigger]').forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('border-brand', active);
+                b.classList.toggle('text-brand', active);
+                b.classList.toggle('border-transparent', !active);
+                b.classList.toggle('text-slate-500', !active);
+            });
+            document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
+                panel.classList.toggle('hidden', panel.getAttribute('data-tab-panel') !== target);
+            });
+        });
+    });
+
+    // 10. Demo Login Role Routing + Demo Forms
     const loginForm = document.getElementById('siperkas-login-form');
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const targetUrl = loginForm.getAttribute('data-url-mahasiswa');
-            window.showToast('Berhasil masuk ke Portal Mahasiswa!', 'success');
+            const email = (document.getElementById('email')?.value || '').toLowerCase();
+            let targetUrl = loginForm.getAttribute('data-url-mahasiswa');
+            let label = 'Mahasiswa';
+
+            if (email.includes('admin')) {
+                targetUrl = loginForm.getAttribute('data-url-admin');
+                label = 'Admin';
+            } else if (email.includes('hendra') || email.includes('agus') || email.includes('petugas')) {
+                targetUrl = loginForm.getAttribute('data-url-petugas');
+                label = 'Petugas';
+            }
+
+            window.showToast(`Berhasil masuk sebagai ${label}!`, 'success');
             setTimeout(() => { window.location.href = targetUrl; }, 600);
         });
     }
@@ -196,6 +259,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (redirect) {
                 setTimeout(() => { window.location.href = redirect; }, 650);
             }
+        });
+    });
+
+    document.querySelectorAll('[data-demo-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const msg = btn.getAttribute('data-demo-action');
+            const type = btn.getAttribute('data-demo-type') || 'success';
+            window.showToast(msg, type);
+            const modal = btn.closest('[data-modal]');
+            if (modal) closeModalEl(modal);
         });
     });
 });

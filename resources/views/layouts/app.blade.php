@@ -9,15 +9,20 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased" data-theme="academic">
     @php
-        $user = $currentUser ?? ['nama' => 'Budi Prasetyo', 'email' => 'budi@student.kampus.ac.id', 'nim' => '2021101001', 'role' => 'mahasiswa'];
+        $role =$role ?? 'mahasiswa';
+        $user =$currentUser ?? ['nama' => 'Budi Prasetyo', 'email' => 'budi@student.kampus.ac.id', 'nim' => '2021101001', 'role' => $role];
     @endphp
 
     <div class="min-h-screen flex relative">
         {{-- Mobile Sidebar Backdrop --}}
         <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
 
-        {{-- Sidebar Mahasiswa --}}
-        <x-sidebar :user="$user" :badges="$sidebarBadges ?? []" />
+        {{-- Reusable Role Sidebar Component --}}
+        <x-sidebar
+            :role="$role"
+            :user="$user"
+            :badges="$sidebarBadges ?? []"
+        />
 
         {{-- Main Workspace --}}
         <div class="flex-1 flex flex-col min-w-0 bg-slate-50/70">
@@ -30,12 +35,13 @@
                         </svg>
                     </button>
                     <div class="truncate">
-                        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">@yield('page_title', 'Dashboard Mahasiswa')</h1>
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">@yield('page_title', 'Dashboard')</h1>
                         <p class="text-[11px] text-slate-500 hidden sm:block truncate">@yield('page_subtitle', 'Sistem Pelaporan Kerusakan Fasilitas Kampus')</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    {{-- Optional Topbar Extra Controls --}}
                     @yield('topbar_actions')
 
                     {{-- Theme Switcher (Biru / Dark / Emerald) --}}
@@ -61,7 +67,13 @@
             {{-- Footer --}}
             <footer class="px-4 sm:px-6 py-3.5 border-t border-slate-200/70 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 bg-white/60">
                 <span>&copy; {{ date('Y') }} SIPERKAS &mdash; Sistem Pelaporan Kerusakan Fasilitas Kampus</span>
-                <span class="font-medium text-slate-500">Portal Mahasiswa</span>
+                <div class="flex items-center gap-3">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('mahasiswa.dashboard') ? route('mahasiswa.dashboard') : '#' }}" class="hover:text-slate-700 {{ $role === 'mahasiswa' ? 'font-semibold text-brand' : '' }}">Portal Mahasiswa</a>
+                    <span>&bull;</span>
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}" class="hover:text-slate-700 {{ $role === 'admin' ? 'font-semibold text-brand' : '' }}">Portal Admin</a>
+                    <span>&bull;</span>
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('petugas.dashboard') ? route('petugas.dashboard') : '#' }}" class="hover:text-slate-700 {{ $role === 'petugas' ? 'font-semibold text-brand' : '' }}">Portal Petugas</a>
+                </div>
             </footer>
         </div>
     </div>
@@ -74,15 +86,4 @@
                 Anda yakin ingin menghapus laporan <strong id="delete-modal-title" class="text-slate-800"></strong>? Data laporan dan riwayatnya akan terhapus permanen.
             </p>
             <div class="mt-5 flex justify-end gap-2">
-                <button type="button" data-close-modal class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
-                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Ya, Hapus</button>
-            </div>
-        </div>
-    </div>
-
-    @stack('modals')
-
-    {{-- Toast Notification Container --}}
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-</body>
-</html>
+                <button type="button" data-close-modal class="px-3
