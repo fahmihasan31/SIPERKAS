@@ -331,3 +331,109 @@ function siperkasAdminDummyData(): array
         ],
     ];
 }
+
+Route::prefix('petugas')->name('petugas.')->group(function () {
+    $currentUser = [
+        'nama' => 'Petugas SIPERKAS',
+        'email' => 'petugas@siperkas.local',
+        'alamat' => 'Jl. Ketintang No. 156, Surabaya',
+        'telepon' => '081234567890',
+        'role' => 'petugas',
+    ];
+
+    $sidebarBadges = ['tugas' => 2];
+
+    $tasks = [
+    [
+        'id' => 1,
+        'kode' => 'LPR-001',
+        'judul' => 'AC Ruang 203 Tidak Dingin',
+        'lokasi' => 'Gedung A - Lt. 2 - R.203',
+        'kategori' => 'HVAC',
+        'status' => 'Progress',
+        'prioritas' => 'Tinggi',
+        'created_at' => '02 Jan 2027 08:30',
+        'pelapor' => 'Budi Santoso',
+        'pelapor_nim' => '108052500001',
+        'petugas' => 'Petugas SIPERKAS',
+        'deskripsi' => 'Unit AC tidak mengeluarkan udara dingin sejak pagi.',
+        'foto' => 'images/laporan/ac-203.jpg',
+    ],
+    [
+        'id' => 2,
+        'kode' => 'LPR-002',
+        'judul' => 'Lampu Koridor Mati',
+        'lokasi' => 'Gedung B - Lt. 1 - Koridor',
+        'kategori' => 'Kelistrikan',
+        'status' => 'Ditugaskan',
+        'prioritas' => 'Sedang',
+        'created_at' => '02 Jan 2027 09:10',
+        'pelapor' => 'Siti Aminah',
+        'pelapor_nim' => '108052500002',
+        'petugas' => 'Petugas SIPERKAS',
+        'deskripsi' => 'Dua lampu TL di koridor utama padam.',
+        'foto' => 'images/laporan/lampukoridor.jpg',
+    ],
+];
+
+    Route::get('/dashboard', function () use ($currentUser, $sidebarBadges, $tasks) {
+        return view('petugas.dashboard', [
+            'role' => 'petugas',
+            'currentUser' => $currentUser,
+            'sidebarBadges' => $sidebarBadges,
+            'tasks' => $tasks,
+        ]);
+    })->name('dashboard');
+
+    Route::get('/tugas', function () use ($currentUser, $sidebarBadges, $tasks) {
+        return view('petugas.tugas.index', [
+            'role' => 'petugas',
+            'currentUser' => $currentUser,
+            'sidebarBadges' => $sidebarBadges,
+            'tasks' => $tasks,
+        ]);
+    })->name('tugas.index');
+
+    Route::get('/tugas/{id}', function ($id) use ($currentUser, $sidebarBadges, $tasks) {
+    $report = collect($tasks)->firstWhere('id', (int) $id) ?? $tasks[0];
+    $report['riwayat'] = [
+    [
+        'status' => 'diterima',
+        'created_at' => '02 Jan 2027 08:30',
+        'catatan' => 'Tugas diterima petugas',
+        'oleh' => 'Admin SIPERKAS',
+        'role' => 'admin',
+        'foto_bukti' => null,
+    ],
+    [
+        'status' => 'progress',
+        'created_at' => '02 Jan 2027 09:15',
+        'catatan' => 'Pengecekan awal di lokasi',
+        'oleh' => 'Petugas SIPERKAS',
+        'role' => 'petugas',
+        'foto_bukti' => 'images/laporan/ac-203.jpg',
+    ],
+];
+
+    return view('petugas.tugas.show', [
+        'role' => 'petugas',
+        'currentUser' => $currentUser,
+        'sidebarBadges' => $sidebarBadges,
+        'report' => $report,
+    ]);
+})->name('tugas.show');
+
+    Route::post('/tugas/{id}/progres', function ($id) {
+        return back()->with('status', "Progres tugas #{$id} diperbarui.");
+    })->name('tugas.update');
+
+    Route::get('/profil', function () use ($currentUser, $sidebarBadges) {
+        $viewName = view()->exists('petugas.profil') ? 'petugas.profil' : 'petugas.profile';
+
+        return view($viewName, [
+            'role' => 'petugas',
+            'currentUser' => $currentUser,
+            'sidebarBadges' => $sidebarBadges,
+        ]);
+    })->name('profil');
+});
