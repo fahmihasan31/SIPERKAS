@@ -2,6 +2,204 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+|--------------------------------------------------------------------------
+| Data Contoh Bagian Mahasiswa SIPERKAS (Sesuai Prototipe UI & PDF Bagian 4)
+|--------------------------------------------------------------------------
+| Nanti bisa diganti dengan Controller + Model + Database.
+*/
+$currentUser = [
+    'id' => 4,
+    'nama' => 'Budi Prasetyo',
+    'email' => 'budi@student.kampus.ac.id',
+    'role' => 'mahasiswa',
+    'nim' => '2021101001',
+    'alamat' => 'Jl. Mulyorejo No. 45',
+    'is_active' => true,
+    'created_at' => '2026-11-10 10:30',
+];
+
+$kategoris = [
+    ['id' => 1, 'nama' => 'Listrik'],
+    ['id' => 2, 'nama' => 'Air'],
+    ['id' => 3, 'nama' => 'Bangunan'],
+    ['id' => 4, 'nama' => 'Furnitur'],
+    ['id' => 5, 'nama' => 'AC'],
+];
+
+$lokasis = [
+    ['id' => 1, 'gedung' => 'Gedung A', 'lantai' => '2', 'ruangan' => 'Ruang 203'],
+    ['id' => 2, 'gedung' => 'Gedung A', 'lantai' => '1', 'ruangan' => 'Koridor Utara'],
+    ['id' => 3, 'gedung' => 'Gedung B', 'lantai' => '1', 'ruangan' => 'Toilet Pria'],
+    ['id' => 4, 'gedung' => 'Gedung C', 'lantai' => '3', 'ruangan' => 'Laboratorium Komputer'],
+    ['id' => 5, 'gedung' => 'Perpustakaan', 'lantai' => '2', 'ruangan' => 'Ruang Baca'],
+];
+
+$mhsReports = [
+    [
+        'id' => 1,
+        'judul' => 'AC ruang kuliah tidak dingin',
+        'foto' => 'laporan/ac-203.jpg',
+        'foto_url' => 'images/laporan/ac-203.jpg',
+        'deskripsi' => 'AC menyala tetapi tidak dingin sejak minggu lalu.',
+        'status' => 'progress',
+        'id_users' => 4,
+        'pelapor' => 'Budi Prasetyo',
+        'pelapor_nim' => '2021101001',
+        'id_kategori' => 5,
+        'kategori' => 'AC',
+        'id_lokasi' => 1,
+        'lokasi' => 'Gedung A • Lt. 2 • Ruang 203',
+        'id_petugas' => 2,
+        'petugas' => 'Hendra Wijaya',
+        'created_at' => '2026-12-08 07:45',
+        'riwayat' => [
+            ['status' => 'verifikasi', 'catatan' => 'Laporan dibuat', 'foto_bukti' => null, 'oleh' => 'Budi Prasetyo', 'role' => 'mahasiswa', 'created_at' => '2026-12-08 07:45'],
+            ['status' => 'diterima', 'catatan' => 'Laporan diterima', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-08 08:45'],
+            ['status' => 'diterima', 'catatan' => 'Ditugaskan ke Hendra Wijaya', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-08 09:00'],
+            ['status' => 'progress', 'catatan' => 'Freon habis, akan diisi ulang.', 'foto_bukti' => 'bukti/ac-203-cek.jpg', 'oleh' => 'Hendra Wijaya', 'role' => 'petugas', 'created_at' => '2026-12-09 10:30'],
+        ],
+    ],
+    [
+        'id' => 2,
+        'judul' => 'Lampu koridor mati',
+        'foto' => 'laporan/lampukoridor.jpg',
+        'foto_url' => 'images/laporan/lampukoridor.jpg',
+        'deskripsi' => 'Dua lampu di koridor utara mati.',
+        'status' => 'selesai',
+        'id_users' => 4,
+        'pelapor' => 'Budi Prasetyo',
+        'pelapor_nim' => '2021101001',
+        'id_kategori' => 1,
+        'kategori' => 'Listrik',
+        'id_lokasi' => 2,
+        'lokasi' => 'Gedung A • Lt. 1 • Koridor Utara',
+        'id_petugas' => 3,
+        'petugas' => 'Agus Santoso',
+        'created_at' => '2026-12-05 15:10',
+        'riwayat' => [
+            ['status' => 'verifikasi', 'catatan' => 'Laporan dibuat', 'foto_bukti' => null, 'oleh' => 'Budi Prasetyo', 'role' => 'mahasiswa', 'created_at' => '2026-12-05 15:10'],
+            ['status' => 'diterima', 'catatan' => 'Laporan diterima', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-05 15:30'],
+            ['status' => 'diterima', 'catatan' => 'Ditugaskan ke Agus Santoso', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-05 15:35'],
+            ['status' => 'progress', 'catatan' => 'Mulai mengganti lampu.', 'foto_bukti' => null, 'oleh' => 'Agus Santoso', 'role' => 'petugas', 'created_at' => '2026-12-06 13:00'],
+            ['status' => 'selesai', 'catatan' => 'Dua lampu LED sudah diganti.', 'foto_bukti' => 'bukti/lampu-selesai.jpg', 'oleh' => 'Agus Santoso', 'role' => 'petugas', 'created_at' => '2026-12-06 14:00'],
+        ],
+    ],
+    [
+        'id' => 3,
+        'judul' => 'Keran wastafel bocor',
+        'foto' => 'laporan/keranbocor.jpg',
+        'foto_url' => null,
+        'deskripsi' => 'Air terus menetes dan lantai basah.',
+        'status' => 'verifikasi',
+        'id_users' => 4,
+        'pelapor' => 'Budi Prasetyo',
+        'pelapor_nim' => '2021101001',
+        'id_kategori' => 2,
+        'kategori' => 'Air',
+        'id_lokasi' => 3,
+        'lokasi' => 'Gedung B • Lt. 1 • Toilet Pria',
+        'id_petugas' => null,
+        'petugas' => null,
+        'created_at' => '2026-12-13 09:20',
+        'riwayat' => [
+            ['status' => 'verifikasi', 'catatan' => 'Laporan dibuat', 'foto_bukti' => null, 'oleh' => 'Budi Prasetyo', 'role' => 'mahasiswa', 'created_at' => '2026-12-13 09:20'],
+        ],
+    ],
+    [
+        'id' => 5,
+        'judul' => 'Kursi baca patah',
+        'foto' => 'laporan/kursipatah.jpg',
+        'foto_url' => null,
+        'deskripsi' => 'Sandaran dua kursi patah.',
+        'status' => 'ditolak',
+        'id_users' => 4,
+        'pelapor' => 'Budi Prasetyo',
+        'pelapor_nim' => '2021101001',
+        'id_kategori' => 4,
+        'kategori' => 'Furnitur',
+        'id_lokasi' => 5,
+        'lokasi' => 'Perpustakaan • Lt. 2 • Ruang Baca',
+        'id_petugas' => null,
+        'petugas' => null,
+        'created_at' => '2026-12-14 06:10',
+        'riwayat' => [
+            ['status' => 'verifikasi', 'catatan' => 'Laporan dibuat', 'foto_bukti' => null, 'oleh' => 'Budi Prasetyo', 'role' => 'mahasiswa', 'created_at' => '2026-12-14 06:10'],
+            ['status' => 'ditolak', 'catatan' => 'Ditolak: foto tidak jelas sehingga kerusakan tidak bisa diverifikasi.', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-14 08:00'],
+        ],
+    ],
+    [
+        'id' => 6,
+        'judul' => 'Stopkontak rusak',
+        'foto' => 'laporan/stopkontak.jpg',
+        'foto_url' => null,
+        'deskripsi' => 'Stopkontak di dekat papan tulis longgar.',
+        'status' => 'diterima',
+        'id_users' => 4,
+        'pelapor' => 'Budi Prasetyo',
+        'pelapor_nim' => '2021101001',
+        'id_kategori' => 1,
+        'kategori' => 'Listrik',
+        'id_lokasi' => 1,
+        'lokasi' => 'Gedung A • Lt. 2 • Ruang 203',
+        'id_petugas' => null,
+        'petugas' => null,
+        'created_at' => '2026-12-15 08:30',
+        'riwayat' => [
+            ['status' => 'verifikasi', 'catatan' => 'Laporan dibuat', 'foto_bukti' => null, 'oleh' => 'Budi Prasetyo', 'role' => 'mahasiswa', 'created_at' => '2026-12-15 08:30'],
+            ['status' => 'diterima', 'catatan' => 'Laporan diterima', 'foto_bukti' => null, 'oleh' => 'Admin SIPERKAS', 'role' => 'admin', 'created_at' => '2026-12-15 09:00'],
+        ],
+    ],
+];
+
+// =========================================================================
+// 1. BERANDA & AUTENTIKASI MAHASISWA
+// =========================================================================
+Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/login', fn () => view('auth.login'))->name('login');
+Route::get('/register', fn () => view('auth.register'))->name('register');
+
+// =========================================================================
+// 2. PORTAL MAHASISWA
+// =========================================================================
+Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () use ($currentUser, $kategoris, $lokasis, $mhsReports) {
+    $shared = [
+        'role' => 'mahasiswa',
+        'currentUser' => $currentUser,
+        'sidebarBadges' => ['laporan' => count($mhsReports)],
+    ];
+
+    Route::get('/dashboard', fn () => view('mahasiswa.dashboard', array_merge($shared, [
+        'reports' => $mhsReports,
+    ])))->name('dashboard');
+
+    Route::get('/laporan', fn () => view('mahasiswa.laporan.index', array_merge($shared, [
+        'reports' => $mhsReports,
+    ])))->name('laporan.index');
+
+    Route::get('/laporan/create', fn () => view('mahasiswa.laporan.create', array_merge($shared, [
+        'kategoris' => $kategoris,
+        'lokasis' => $lokasis,
+    ])))->name('laporan.create');
+
+    Route::get('/laporan/{id}', function ($id) use ($mhsReports, $shared) {
+        $report = collect($mhsReports)->firstWhere('id', (int) $id) ?? $mhsReports[0];
+
+        return view('mahasiswa.laporan.show', array_merge($shared, ['report' => $report]));
+    })->name('laporan.show');
+
+    Route::get('/laporan/{id}/edit', function ($id) use ($mhsReports, $kategoris, $lokasis, $shared) {
+        $report = collect($mhsReports)->firstWhere('id', (int) $id) ?? $mhsReports[2];
+        if ($report['status'] !== 'verifikasi') {
+            return redirect()->route('mahasiswa.laporan.show', $report['id']);
+        }
+
+        return view('mahasiswa.laporan.edit', array_merge($shared, [
+            'report' => $report,
+            'kategoris' => $kategoris,
+            'lokasis' => $lokasis,
+        ]));
+    })->name('laporan.edit');
+
+    Route::get('/profil', fn () => view('mahasiswa.profil', $shared))->name('profil');
 });
