@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>@yield('title', 'SIPERKAS') — Sistem Pelaporan Kerusakan Fasilitas Kampus</title>
+    <script>
+        (function(){var t=localStorage.getItem('siperkas_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='slate')?'dark':'light');})();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen antialiased flex flex-col justify-center p-4 sm:p-6" data-theme="academic">
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased flex flex-col justify-center p-4 sm:p-6" data-theme="light">
     <div class="max-w-5xl w-full mx-auto">
         {{-- Top Utility Bar (Back to Home + Theme Switcher) --}}
         <div class="flex items-center justify-between mb-4 px-1">
@@ -18,18 +21,7 @@
                 <span>Kembali ke Beranda</span>
             </a>
 
-            <div class="inline-flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-                <span class="text-[10px] text-slate-400 pl-2 pr-1 hidden sm:inline">Tema:</span>
-                <button type="button" data-theme-btn="academic" class="px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                    <span class="w-2 h-2 rounded-full bg-blue-500"></span><span>Biru</span>
-                </button>
-                <button type="button" data-theme-btn="slate" class="px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>Dark</span>
-                </button>
-                <button type="button" data-theme-btn="emerald" class="px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Emerald</span>
-                </button>
-            </div>
+            <x-theme-toggle />
         </div>
 
         {{-- Split-Screen Card (Sesuai Prototipe UI) --}}
@@ -76,7 +68,8 @@
         </div>
     </div>
 
-    {{-- Toast Container --}}
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    {{-- Flash Toast Data & Container --}}
+    <x-flash-toast />
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 </body>
 </html>

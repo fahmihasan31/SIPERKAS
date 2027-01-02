@@ -4,42 +4,50 @@
 
 @section('content')
     <h2 class="text-2xl font-bold text-slate-900">Registrasi Akun Mahasiswa</h2>
-    <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi data diri Anda untuk membuat akun baru.</p>
+    <p class="text-xs sm:text-sm text-slate-500 mt-1">Pendaftaran mandiri khusus mahasiswa. Lengkapi data diri Anda.</p>
 
-    <form action="{{ route('login') }}" method="GET"
-          data-demo-form
-          data-demo-message="Akun mahasiswa berhasil didaftarkan! Silakan masuk."
-          data-demo-redirect="{{ route('login') }}"
-          class="mt-5 space-y-3.5">
+    @if ($errors->any())
+        <div class="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form action="{{ route('register.post') }}" method="POST" class="mt-5 space-y-3.5">
         @csrf
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <label for="nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                <input type="text" id="nama" name="nama" required
-                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ring-brand"
+                <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required autofocus
+                       class="w-full px-3 py-2 rounded-xl border @error('nama') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                        placeholder="Contoh: Rina Sari" />
+                @error('nama') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="nim" class="block text-xs font-semibold text-slate-700 mb-1">NIM *</label>
-                <input type="text" id="nim" name="nim" required
-                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ring-brand"
+                <input type="text" id="nim" name="nim" value="{{ old('nim') }}" required
+                       class="w-full px-3 py-2 rounded-xl border @error('nim') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                        placeholder="2021101003" />
+                @error('nim') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
         </div>
 
         <div>
             <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-            <input type="email" id="email" name="email" required
-                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ring-brand"
+            <input type="email" id="email" name="email" value="{{ old('email') }}" required
+                   class="w-full px-3 py-2 rounded-xl border @error('email') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                    placeholder="rina@student.kampus.ac.id" />
+            @error('email') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label for="alamat" class="block text-xs font-semibold text-slate-700 mb-1">Alamat *</label>
-            <input type="text" id="alamat" name="alamat" required
-                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ring-brand"
+            <input type="text" id="alamat" name="alamat" value="{{ old('alamat') }}" required
+                   class="w-full px-3 py-2 rounded-xl border @error('alamat') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                    placeholder="Jl. Mulyorejo No. 12, Surabaya" />
+            @error('alamat') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -47,7 +55,7 @@
                 <label for="reg_password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
                 <div class="relative">
                     <input type="password" id="reg_password" name="password" required minlength="8"
-                           class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 text-sm ring-brand"
+                           class="w-full pl-3 pr-9 py-2 rounded-xl border @error('password') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                            placeholder="Minimal 8 karakter" />
                     <button type="button" data-toggle-password="reg_password" aria-label="Tampilkan password"
                             class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -60,6 +68,7 @@
                         </svg>
                     </button>
                 </div>
+                @error('password') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>

@@ -58,7 +58,9 @@ class UserController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
+        $tab = $validated['role'] === 'mahasiswa' ? 'mahasiswa' : 'petugas';
+
+        return redirect()->route('admin.master.index', ['tab' => $tab])->with('success', 'User berhasil ditambahkan.');
     }
 
     public function show(User $user)
@@ -115,17 +117,24 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return redirect()->route('users.index')->with('success', 'Data user berhasil diperbarui.');
+        $tab = $validated['role'] === 'mahasiswa' ? 'mahasiswa' : 'petugas';
+
+        return redirect()->route('admin.master.index', ['tab' => $tab])->with('success', 'Data user berhasil diperbarui.');
     }
 
     public function destroy(User $user)
     {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
         if ($user->laporanDibuat()->exists() || $user->tugasLaporan()->exists() || $user->riwayat()->exists()) {
             return back()->with('error', 'User tidak bisa dihapus karena sudah memiliki data laporan atau riwayat. Silakan nonaktifkan akun saja.');
         }
 
+        $tab = $user->role === 'mahasiswa' ? 'mahasiswa' : 'petugas';
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+        return redirect()->route('admin.master.index', ['tab' => $tab])->with('success', 'User berhasil dihapus.');
     }
 }

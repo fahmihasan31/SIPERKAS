@@ -1,6 +1,6 @@
 @props([
     'role' => 'mahasiswa',
-    'user' => ['nama' => 'Budi Prasetyo', 'email' => 'budi@student.kampus.ac.id', 'nim' => '2021101001'],
+    'user' => ['nama' => 'Pengguna', 'email' => '', 'nim' => null],
     'badges' => [],
 ])
 
@@ -10,11 +10,6 @@
         'petugas' => 'Petugas',
         default => 'Mahasiswa',
     };
-
-    $initials = collect(explode(' ', $user['nama'] ?? 'US'))
-        ->map(fn ($w) => strtoupper(substr($w, 0, 1)))
-        ->take(2)
-        ->implode('');
 
     $navItems = match ($role) {
         'admin' => [
@@ -38,12 +33,6 @@
                 'active' => request()->routeIs('admin.master.*'),
                 'icon' => 'database',
             ],
-            [
-                'label' => 'Profil Admin',
-                'route' => route('admin.profil'),
-                'active' => request()->routeIs('admin.profil'),
-                'icon' => 'user',
-            ],
         ],
         'petugas' => [
             [
@@ -59,12 +48,6 @@
                 'icon' => 'wrench',
                 'badge' => $badges['tugas'] ?? null,
                 'badgeClass' => 'bg-indigo-100 text-indigo-700',
-            ],
-            [
-                'label' => 'Profil Petugas',
-                'route' => route('petugas.profil'),
-                'active' => request()->routeIs('petugas.profil'),
-                'icon' => 'user',
             ],
         ],
         default => [
@@ -88,12 +71,6 @@
                 'badge' => $badges['laporan'] ?? null,
                 'badgeClass' => 'bg-slate-200 text-slate-700',
             ],
-            [
-                'label' => 'Profil Saya',
-                'route' => route('mahasiswa.profil'),
-                'active' => request()->routeIs('mahasiswa.profil'),
-                'icon' => 'user',
-            ],
         ],
     };
 @endphp
@@ -114,7 +91,7 @@
                 </div>
             </a>
 
-            <button type="button" data-sidebar-close class="lg:hidden p-1 rounded-lg opacity-70 hover:opacity-100 cursor-pointer">
+            <button type="button" data-sidebar-close aria-label="Tutup menu" class="lg:hidden p-1 rounded-lg opacity-70 hover:opacity-100 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -147,14 +124,10 @@
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                             </svg>
-                        @elseif ($item['icon'] === 'wrench')
+                        @else
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        @else
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
                         @endif
                         <span>{{ $item['label'] }}</span>
@@ -169,24 +142,9 @@
         </nav>
     </div>
 
-    {{-- User Profile Footer --}}
-    <div class="p-3 border-t" style="border-color: var(--sidebar-border)">
-        <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl" style="background-color: var(--sidebar-hover)">
-            <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs shrink-0">
-                {{ $initials }}
-            </div>
-            <div class="min-w-0 flex-1">
-                <div class="text-xs font-semibold truncate app-sidebar-title">{{ $user['nama'] }}</div>
-                <div class="text-[11px] truncate opacity-75">
-                    {{ !empty($user['nim']) ? 'NIM ' . $user['nim'] : $user['email'] }}
-                </div>
-            </div>
-        </div>
-        <a href="{{ route('login') }}" class="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span>Keluar</span>
-        </a>
+    {{-- Compact Role Info Footer --}}
+    <div class="p-4 border-t text-[11px] opacity-70" style="border-color: var(--sidebar-border)">
+        <div class="font-semibold app-sidebar-title">SIPERKAS Kampus</div>
+        <div class="mt-0.5">Layanan Sarana &amp; Prasarana</div>
     </div>
 </aside>

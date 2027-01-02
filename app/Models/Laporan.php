@@ -16,10 +16,27 @@ class Laporan extends Model
         'deskripsi',
         'status',
         'id_users',
-        'id_kategori',
         'id_lokasi',
+        'ruangan',
         'id_petugas',
     ];
+
+    public function getLokasiLabelAttribute(): string
+    {
+        $parts = [];
+        if ($this->lokasi) {
+            $parts[] = $this->lokasi->gedung;
+            $lantaiLabel = $this->lokasi->lantai_label;
+            if ($lantaiLabel !== '-') {
+                $parts[] = $lantaiLabel;
+            }
+        }
+        if (!empty($this->ruangan)) {
+            $parts[] = $this->ruangan;
+        }
+
+        return $parts ? implode(' • ', $parts) : '-';
+    }
 
     public function pelapor()
     {
@@ -29,11 +46,6 @@ class Laporan extends Model
     public function petugas()
     {
         return $this->belongsTo(User::class, 'id_petugas');
-    }
-
-    public function kategori()
-    {
-        return $this->belongsTo(Kategori::class, 'id_kategori');
     }
 
     public function lokasi()

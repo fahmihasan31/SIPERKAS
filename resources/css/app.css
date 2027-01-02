@@ -10,8 +10,7 @@
 }
 
 /* =========================================================
-   SIPERKAS Visual Design Tokens (dari Prototipe UI)
-   Default: Biru Akademik | Opsional: data-theme="slate" / "emerald"
+   SIPERKAS Theme Tokens — Mode Terang (Light) & Gelap (Dark)
    ========================================================= */
 :root {
     --brand-50: #eff6ff;
@@ -29,36 +28,22 @@
     --sidebar-hover: #f8fafc;
 }
 
-body[data-theme="slate"] {
-    --brand-50: #eef2ff;
-    --brand-100: #e0e7ff;
-    --brand-500: #6366f1;
-    --brand-600: #4f46e5;
-    --brand-700: #4338ca;
-    --brand-900: #1e1b4b;
-    --sidebar-bg: #0f172a;
+html[data-theme="dark"],
+body[data-theme="dark"] {
+    color-scheme: dark;
+    --brand-50: rgba(59, 130, 246, 0.14);
+    --brand-100: rgba(96, 165, 250, 0.25);
+    --brand-500: #60a5fa;
+    --brand-600: #3b82f6;
+    --brand-700: #2563eb;
+    --brand-900: #1e3a8a;
+    --sidebar-bg: #162033;
     --sidebar-text: #94a3b8;
-    --sidebar-heading: #f8fafc;
-    --sidebar-border: #1e293b;
-    --sidebar-active-bg: #1e293b;
-    --sidebar-active-text: #818cf8;
+    --sidebar-heading: #f1f5f9;
+    --sidebar-border: #2a364b;
+    --sidebar-active-bg: rgba(59, 130, 246, 0.18);
+    --sidebar-active-text: #93c5fd;
     --sidebar-hover: #1e293b;
-}
-
-body[data-theme="emerald"] {
-    --brand-50: #ecfdf5;
-    --brand-100: #d1fae5;
-    --brand-500: #10b981;
-    --brand-600: #059669;
-    --brand-700: #047857;
-    --brand-900: #064e3b;
-    --sidebar-bg: #ffffff;
-    --sidebar-text: #475569;
-    --sidebar-heading: #064e3b;
-    --sidebar-border: #e2e8f0;
-    --sidebar-active-bg: #ecfdf5;
-    --sidebar-active-text: #047857;
-    --sidebar-hover: #f8fafc;
 }
 
 @layer base {
@@ -106,6 +91,170 @@ body[data-theme="emerald"] {
     font-weight: 600;
 }
 
+/* =========================================================
+   Balanced Layered Dark Mode (Canvas -> Surface -> Elevated)
+   - Canvas     : #111827 (slate/gray-900, nyaman di mata)
+   - Header/Nav : #162033
+   - Cards      : #1e293b (slate-800, kontras jelas dari latar)
+   - Table Head : #263348
+   - Inputs     : #0f172a + border #475569
+   ========================================================= */
+html[data-theme="dark"] body {
+    background-color: #111827 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Workspace / Page Canvas */
+html[data-theme="dark"] .bg-slate-50\/70,
+html[data-theme="dark"] .bg-slate-100 {
+    background-color: #111827 !important;
+}
+
+/* Elevated Cards, Modals, Dropdowns */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/60 {
+    background-color: #1e293b !important;
+}
+
+/* Header & Footer slightly distinct from cards */
+html[data-theme="dark"] header.bg-white\/95,
+html[data-theme="dark"] header.bg-white\/90,
+html[data-theme="dark"] footer.bg-white\/60,
+html[data-theme="dark"] footer.bg-white {
+    background-color: #162033 !important;
+}
+
+/* Table headers, subtle chips, dashed upload areas */
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/80,
+html[data-theme="dark"] .bg-slate-50\/50 {
+    background-color: #253247 !important;
+}
+
+/* Badges / chips using bg-slate-100 inside cards */
+html[data-theme="dark"] .bg-white .bg-slate-100,
+html[data-theme="dark"] td .bg-slate-100,
+html[data-theme="dark"] span.bg-slate-100,
+html[data-theme="dark"] div.bg-slate-100\/70 {
+    background-color: #29364c !important;
+}
+
+html[data-theme="dark"] .bg-slate-200 {
+    background-color: #334155 !important;
+}
+
+/* Hover States */
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-slate-50\/80:hover,
+html[data-theme="dark"] .hover\:bg-slate-100:hover,
+html[data-theme="dark"] .hover\:bg-slate-100\/70:hover,
+html[data-theme="dark"] .hover\:bg-slate-200:hover {
+    background-color: #2a374e !important;
+}
+
+/* Secondary Dark Buttons (tetap netral, tidak nabrak biru primer) */
+html[data-theme="dark"] .bg-slate-900 {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] .hover\:bg-slate-800:hover {
+    background-color: #475569 !important;
+}
+
+/* Distinct Borders & Dividers */
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-200\/70,
+html[data-theme="dark"] .border-slate-200\/80,
+html[data-theme="dark"] .border-gray-300,
+html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #2e3b52 !important;
+}
+html[data-theme="dark"] .border-slate-300 {
+    border-color: #475569 !important;
+}
+
+/* Clean Text Contrast Hierarchy */
+html[data-theme="dark"] .text-slate-900 { color: #f8fafc !important; }
+html[data-theme="dark"] .text-slate-800 { color: #e2e8f0 !important; }
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-gray-700 { color: #cbd5e1 !important; }
+html[data-theme="dark"] .text-slate-600 { color: #94a3b8 !important; }
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-gray-500 { color: #94a3b8 !important; }
+html[data-theme="dark"] .text-slate-400 { color: #64748b !important; }
+html[data-theme="dark"] .hover\:text-slate-900:hover,
+html[data-theme="dark"] .hover\:text-slate-800:hover { color: #f8fafc !important; }
+html[data-theme="dark"] .text-brand { color: #60a5fa !important; }
+
+/* Recessed Form Controls (kontras jelas di dalam kartu #1e293b) */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #64748b !important;
+}
+html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] input[readonly] {
+    background-color: #162033 !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+/* Soft Tinted KPI Panels & Status Badges (nyaman & tidak silau) */
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.13) !important; }
+html[data-theme="dark"] .bg-amber-100 { background-color: rgba(245, 158, 11, 0.22) !important; }
+html[data-theme="dark"] .border-amber-200 { border-color: rgba(245, 158, 11, 0.35) !important; }
+html[data-theme="dark"] .text-amber-900,
+html[data-theme="dark"] .text-amber-800,
+html[data-theme="dark"] .text-amber-700 { color: #fde68a !important; }
+
+html[data-theme="dark"] .bg-sky-50,
+html[data-theme="dark"] .bg-sky-50\/70 { background-color: rgba(56, 189, 248, 0.13) !important; }
+html[data-theme="dark"] .bg-sky-100 { background-color: rgba(56, 189, 248, 0.22) !important; }
+html[data-theme="dark"] .border-sky-200,
+html[data-theme="dark"] .border-sky-300 { border-color: rgba(56, 189, 248, 0.35) !important; }
+html[data-theme="dark"] .text-sky-900,
+html[data-theme="dark"] .text-sky-800,
+html[data-theme="dark"] .text-sky-700 { color: #bae6fd !important; }
+
+html[data-theme="dark"] .bg-indigo-50 { background-color: rgba(129, 140, 248, 0.14) !important; }
+html[data-theme="dark"] .bg-indigo-100 { background-color: rgba(129, 140, 248, 0.22) !important; }
+html[data-theme="dark"] .border-indigo-200 { border-color: rgba(129, 140, 248, 0.35) !important; }
+html[data-theme="dark"] .text-indigo-900,
+html[data-theme="dark"] .text-indigo-700 { color: #c7d2fe !important; }
+
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-50\/70 { background-color: rgba(52, 211, 153, 0.13) !important; }
+html[data-theme="dark"] .bg-emerald-100 { background-color: rgba(52, 211, 153, 0.22) !important; }
+html[data-theme="dark"] .border-emerald-200 { border-color: rgba(52, 211, 153, 0.35) !important; }
+html[data-theme="dark"] .text-emerald-900,
+html[data-theme="dark"] .text-emerald-800,
+html[data-theme="dark"] .text-emerald-700 { color: #a7f3d0 !important; }
+
+html[data-theme="dark"] .bg-rose-50 { background-color: rgba(251, 113, 133, 0.14) !important; }
+html[data-theme="dark"] .bg-rose-100 { background-color: rgba(251, 113, 133, 0.22) !important; }
+html[data-theme="dark"] .border-rose-200 { border-color: rgba(251, 113, 133, 0.35) !important; }
+html[data-theme="dark"] .text-rose-800,
+html[data-theme="dark"] .text-rose-700,
+html[data-theme="dark"] .text-rose-600 { color: #fecdd3 !important; }
+
+/* Ring border on timeline dots in dark mode */
+html[data-theme="dark"] .border-white { border-color: #1e293b !important; }
+html[data-theme="dark"] .ring-slate-100 { --tw-ring-color: #334155 !important; }
+
+/* Status Donut Chart Base Track */
+.status-chart-track { stroke: #e2e8f0; }
+html[data-theme="dark"] .status-chart-track { stroke: #2e3b52; }
+
 .fade-in {
     animation: fadeIn 0.2s ease-out;
 }
@@ -118,3 +267,5 @@ body[data-theme="emerald"] {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #475569; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #64748b; }

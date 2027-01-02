@@ -1,25 +1,29 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Theme Persistence (Biru Akademik / Dark Slate / Emerald)
-    const savedTheme = localStorage.getItem('siperkas_theme') || 'academic';
-    document.body.setAttribute('data-theme', savedTheme);
+    // 1. Light / Dark Theme Toggle (Matahari & Bulan)
+    const normalizeTheme = (val) => (val === 'dark' || val === 'slate' ? 'dark' : 'light');
+    let currentTheme = normalizeTheme(localStorage.getItem('siperkas_theme') || 'light');
 
-    const syncThemeButtons = (active) => {
-        document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
-            const isMatch = btn.getAttribute('data-theme-btn') === active;
-            btn.classList.toggle('bg-slate-900', isMatch);
-            btn.classList.toggle('text-white', isMatch);
-            btn.classList.toggle('text-slate-600', !isMatch);
-            btn.classList.toggle('hover:bg-slate-200', !isMatch);
+    const applyTheme = (theme) => {
+        currentTheme = normalizeTheme(theme);
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        document.body.setAttribute('data-theme', currentTheme);
+        localStorage.setItem('siperkas_theme', currentTheme);
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            const isDark = currentTheme === 'dark';
+            btn.querySelector('[data-theme-icon="sun"]')?.classList.toggle('hidden', !isDark);
+            btn.querySelector('[data-theme-icon="moon"]')?.classList.toggle('hidden', isDark);
+            btn.setAttribute('title', isDark ? 'Ganti ke tampilan terang' : 'Ganti ke tampilan gelap');
         });
     };
-    syncThemeButtons(savedTheme);
 
-    document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+    applyTheme(currentTheme);
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            const nextTheme = btn.getAttribute('data-theme-btn');
-            document.body.setAttribute('data-theme', nextTheme);
-            localStorage.setItem('siperkas_theme', nextTheme);
-            syncThemeButtons(nextTheme);
+            const next = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            window.showToast(next === 'dark' ? 'Tampilan gelap diaktifkan.' : 'Tampilan terang diaktifkan.', 'info');
         });
     });
 
@@ -36,7 +40,33 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-sidebar-close]').forEach((btn) => btn.addEventListener('click', () => toggleSidebar(false)));
     if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
 
-    // 3. Password Visibility Toggle
+    // 3. Avatar Dropdown (Profil & Logout)
+    const avatarBtn = document.getElementById('avatar-dropdown-btn');
+    const avatarMenu = document.getElementById('avatar-dropdown-menu');
+    const avatarWrap = document.getElementById('avatar-dropdown');
+    if (avatarBtn && avatarMenu) {
+        const setDropdown = (open) => {
+            avatarMenu.classList.toggle('hidden', !open);
+            avatarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        avatarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setDropdown(avatarMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', (e) => {
+            if (avatarWrap && !avatarWrap.contains(e.target)) setDropdown(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setDropdown(false);
+        });
+    }
+
+    // 4. Dismissible Flash Notifications
+    document.querySelectorAll('[data-dismiss-alert]').forEach((btn) => {
+        btn.addEventListener('click', () => btn.closest('[data-flash-alert]')?.remove());
+    });
+
+    // 5. Password Visibility Toggle
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.getAttribute('data-toggle-password'));
@@ -48,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. Image Upload Preview
+    // 6. Image Upload Preview
     document.querySelectorAll('[data-image-input]').forEach((input) => {
         input.addEventListener('change', (e) => {
             const file = e.target.files?.[0];
@@ -72,29 +102,68 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Toast Notification Helper
+    // 7. Toast Notification Helper (Global untuk semua aksi kecuali cancel)
     window.showToast = (message, type = 'success') => {
         const container = document.getElementById('toast-container');
-        if (!container) return;
-        const colors = {
-            success: 'bg-emerald-600 text-white',
-            info: 'bg-slate-800 text-white',
-            error: 'bg-rose-600 text-white',
-            danger: 'bg-rose-600 text-white',
+        if (!container || !message) return;
+
+        const styles = {
+            success: 'bg-emerald-600 text-white border border-emerald-500/40',
+            info: 'bg-slate-800 text-white border border-slate-700',
+            error: 'bg-rose-600 text-white border border-rose-500/40',
+            danger: 'bg-rose-600 text-white border border-rose-500/40',
         };
+        const icons = {
+            success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />',
+            error: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+            danger: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+            info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        };
+
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 fade-in ${colors[type] || colors.success}`;
-        toast.innerHTML = `
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>${message}</span>
-        `;
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 fade-in ${styles[type] || styles.success}`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+        left.innerHTML = `<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icons[type] || icons.success}</svg>`;
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'leading-snug';
+        textSpan.textContent = message;
+        left.appendChild(textSpan);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'opacity-75 hover:opacity-100 text-base leading-none shrink-0 cursor-pointer';
+        closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+        closeBtn.textContent = '×';
+
+        const dismiss = () => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(6px)';
+            setTimeout(() => toast.remove(), 250);
+        };
+        closeBtn.addEventListener('click', dismiss);
+
+        toast.appendChild(left);
+        toast.appendChild(closeBtn);
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
+
+        setTimeout(dismiss, 3800);
     };
 
-    // 6. Generic Modal Controls (Delete / Reject / Add Master)
+    // Auto-trigger toast dari Laravel session flash (login, register, logout, CRUD, profil, error)
+    const flashEl = document.getElementById('flash-toast-data');
+    if (flashEl) {
+        try {
+            const list = JSON.parse(flashEl.getAttribute('data-toasts') || '[]');
+            list.forEach((item, idx) => {
+                setTimeout(() => window.showToast(item.message, item.type), idx * 180);
+            });
+        } catch (e) {}
+    }
+
+    // 8. Generic Modal Controls + Unified Delete Confirmation Modal
     const openModalById = (id) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -110,165 +179,181 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-open-modal]').forEach((btn) => {
         btn.addEventListener('click', () => openModalById(btn.getAttribute('data-open-modal')));
     });
-
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => closeModalEl(btn.closest('[data-modal]')));
     });
-
     document.querySelectorAll('[data-modal]').forEach((backdropEl) => {
         backdropEl.addEventListener('click', (e) => {
             if (e.target === backdropEl) closeModalEl(backdropEl);
         });
     });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('[data-modal]').forEach((m) => closeModalEl(m));
+        }
+    });
 
-    // Delete Modal (Mahasiswa)
+    const globalDeleteForm = document.getElementById('global-delete-form');
+    const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+    const deleteTitleEl = document.getElementById('delete-modal-title');
     let pendingDeleteTarget = null;
+
+    // Real DELETE confirmation modal
+    document.querySelectorAll('[data-confirm-delete]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-delete-url');
+            const title = btn.getAttribute('data-delete-title') || 'data ini';
+            if (deleteTitleEl) deleteTitleEl.textContent = `"${title}"`;
+            if (globalDeleteForm && url) {
+                globalDeleteForm.action = url;
+                globalDeleteForm.classList.remove('hidden');
+                confirmDeleteBtn?.classList.add('hidden');
+            }
+            openModalById('delete-modal');
+        });
+    });
+
+    // Demo delete fallback (for pages not yet integrated before Stage 4)
     document.querySelectorAll('[data-open-delete]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const title = btn.getAttribute('data-report-title') || 'laporan ini';
             const targetId = btn.getAttribute('data-row-id');
             pendingDeleteTarget = targetId ? document.getElementById(targetId) : null;
-            const titleEl = document.getElementById('delete-modal-title');
-            if (titleEl) titleEl.textContent = `"${title}"`;
+            if (deleteTitleEl) deleteTitleEl.textContent = `"${title}"`;
+            globalDeleteForm?.classList.add('hidden');
+            confirmDeleteBtn?.classList.remove('hidden');
             openModalById('delete-modal');
         });
     });
 
-    const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
     if (confirmDeleteBtn) {
         confirmDeleteBtn.addEventListener('click', () => {
             if (pendingDeleteTarget) pendingDeleteTarget.remove();
             pendingDeleteTarget = null;
             closeModalEl(document.getElementById('delete-modal'));
-            window.showToast('Laporan berstatus Verifikasi berhasil dihapus (simulasi).', 'danger');
+            window.showToast('Laporan berhasil dihapus (simulasi).', 'danger');
         });
     }
 
-    // 7. Pill Filter (Mahasiswa Laporan Saya & Petugas Tugas Saya)
-    document.querySelectorAll('[data-pill-filter-group]').forEach((group) => {
-        const buttons = group.querySelectorAll('[data-pill-status]');
-        const itemsSelector = group.getAttribute('data-pill-filter-group');
-        const counterId = group.getAttribute('data-pill-counter');
-        const emptyId = group.getAttribute('data-pill-empty');
-
-        buttons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const status = btn.getAttribute('data-pill-status');
-                buttons.forEach((b) => {
-                    const active = b === btn;
-                    b.classList.toggle('bg-brand', active);
-                    b.classList.toggle('text-white', active);
-                    b.classList.toggle('border-brand', active);
-                    b.classList.toggle('bg-white', !active);
-                    b.classList.toggle('text-slate-600', !active);
-                    b.classList.toggle('border-slate-200', !active);
-                });
-
-                const items = document.querySelectorAll(itemsSelector);
-                let visible = 0;
-                items.forEach((item) => {
-                    const match = status === 'all' || item.getAttribute('data-status') === status;
-                    item.classList.toggle('hidden', !match);
-                    if (match) visible++;
-                });
-
-                const counter = counterId ? document.getElementById(counterId) : null;
-                if (counter) counter.textContent = visible;
-
-                const empty = emptyId ? document.getElementById(emptyId) : null;
-                if (empty) empty.classList.toggle('hidden', visible > 0);
-            });
-        });
-    });
-
-    // 8. Admin Table Search & Filter
-    const searchInput = document.getElementById('laporan-search');
-    const statusSelect = document.getElementById('laporan-status-filter');
-    const katSelect = document.getElementById('laporan-category-filter');
-    const filterItems = document.querySelectorAll('[data-filter-item]');
-    const emptyFilter = document.getElementById('laporan-empty-filter');
-
-    const applyTableFilter = () => {
-        if (!filterItems.length) return;
-        const q = (searchInput?.value || '').trim().toLowerCase();
-        const st = statusSelect?.value || 'all';
-        const kat = katSelect?.value || 'all';
-        let visible = 0;
-
-        filterItems.forEach((el) => {
-            const hay = (el.getAttribute('data-search') || '').toLowerCase();
-            const rSt = el.getAttribute('data-status') || '';
-            const rKat = el.getAttribute('data-category') || '';
-            const show = (!q || hay.includes(q)) && (st === 'all' || rSt === st) && (kat === 'all' || rKat === kat);
-            el.classList.toggle('hidden', !show);
-            if (show) visible++;
-        });
-
-        if (emptyFilter) emptyFilter.classList.toggle('hidden', visible > 0);
-    };
-
-    searchInput?.addEventListener('input', applyTableFilter);
-    statusSelect?.addEventListener('change', applyTableFilter);
-    katSelect?.addEventListener('change', applyTableFilter);
-
-    // 9. Admin Master Tabs
-    document.querySelectorAll('[data-tab-trigger]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-tab-trigger');
-            document.querySelectorAll('[data-tab-trigger]').forEach((b) => {
-                const active = b === btn;
-                b.classList.toggle('border-brand', active);
-                b.classList.toggle('text-brand', active);
-                b.classList.toggle('border-transparent', !active);
-                b.classList.toggle('text-slate-500', !active);
-            });
-            document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
-                panel.classList.toggle('hidden', panel.getAttribute('data-tab-panel') !== target);
-            });
-        });
-    });
-
-    // 10. Demo Login Role Routing + Demo Forms
-    const loginForm = document.getElementById('siperkas-login-form');
-    if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = (document.getElementById('email')?.value || '').toLowerCase();
-            let targetUrl = loginForm.getAttribute('data-url-mahasiswa');
-            let label = 'Mahasiswa';
-
-            if (email.includes('admin')) {
-                targetUrl = loginForm.getAttribute('data-url-admin');
-                label = 'Admin';
-            } else if (email.includes('hendra') || email.includes('agus') || email.includes('petugas')) {
-                targetUrl = loginForm.getAttribute('data-url-petugas');
-                label = 'Petugas';
-            }
-
-            window.showToast(`Berhasil masuk sebagai ${label}!`, 'success');
-            setTimeout(() => { window.location.href = targetUrl; }, 600);
-        });
-    }
-
-    document.querySelectorAll('[data-demo-form]').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const msg = form.getAttribute('data-demo-message') || 'Data berhasil disimpan (simulasi tampilan).';
-            const redirect = form.getAttribute('data-demo-redirect');
-            window.showToast(msg, 'success');
-            if (redirect) {
-                setTimeout(() => { window.location.href = redirect; }, 650);
+    // 9. Form Submit Loading State (Double-submit protection)
+    document.querySelectorAll('form').forEach((form) => {
+        form.addEventListener('submit', () => {
+            if ((form.method || 'get').toLowerCase() === 'get') return;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn && !submitBtn.disabled) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70', 'cursor-wait');
+                if (submitBtn.textContent.trim().length > 0) {
+                    submitBtn.dataset.origText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = `<span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg><span>Memproses...</span></span>`;
+                }
             }
         });
     });
 
-    document.querySelectorAll('[data-demo-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const msg = btn.getAttribute('data-demo-action');
-            const type = btn.getAttribute('data-demo-type') || 'success';
-            window.showToast(msg, type);
-            const modal = btn.closest('[data-modal]');
-            if (modal) closeModalEl(modal);
+    // 10. Status Donut Chart Hover Interactivity (Semua Dashboard)
+    document.querySelectorAll('[data-status-chart]').forEach((chart) => {
+        const total = chart.getAttribute('data-total') || '0';
+        const defaultLabel = Number(total) > 0 ? (chart.getAttribute('data-default-label') || 'Total') : 'Belum ada data';
+        const centerValue = chart.querySelector('[data-chart-center-value]');
+        const centerLabel = chart.querySelector('[data-chart-center-label]');
+        const slices = chart.querySelectorAll('[data-chart-slice]');
+        const legends = chart.querySelectorAll('[data-chart-legend]');
+
+        const highlight = (key, label, count) => {
+            if (centerValue) centerValue.textContent = count;
+            if (centerLabel) centerLabel.textContent = label;
+            slices.forEach((s) => {
+                const match = s.getAttribute('data-chart-slice') === key;
+                s.style.opacity = match ? '1' : '0.32';
+                s.setAttribute('stroke-width', match ? '25' : '22');
+            });
+        };
+
+        const reset = () => {
+            if (centerValue) centerValue.textContent = total;
+            if (centerLabel) centerLabel.textContent = defaultLabel;
+            slices.forEach((s) => {
+                s.style.opacity = '1';
+                s.setAttribute('stroke-width', '22');
+            });
+        };
+
+        slices.forEach((s) => {
+            s.addEventListener('mouseenter', () => highlight(
+                s.getAttribute('data-chart-slice'),
+                s.getAttribute('data-chart-label'),
+                s.getAttribute('data-chart-count'),
+                s.getAttribute('data-chart-pct')
+            ));
+            s.addEventListener('mouseleave', reset);
+        });
+
+        legends.forEach((l) => {
+            l.addEventListener('mouseenter', () => highlight(
+                l.getAttribute('data-chart-legend'),
+                l.getAttribute('data-chart-label'),
+                l.getAttribute('data-chart-count'),
+                l.getAttribute('data-chart-pct')
+            ));
+            l.addEventListener('mouseleave', reset);
+        });
+    });
+
+    // 11. Cascading Gedung -> Lantai Picker (Ruangan diisi manual)
+    document.querySelectorAll('[data-lokasi-picker]').forEach((picker) => {
+        const gedungSelect = picker.querySelector('[data-lokasi-gedung]');
+        const lantaiSelect = picker.querySelector('[data-lokasi-lantai]');
+        if (!gedungSelect || !lantaiSelect) return;
+
+        let list = [];
+        try {
+            list = JSON.parse(picker.getAttribute('data-lokasi-list') || '[]');
+        } catch (e) {
+            list = [];
+        }
+
+        const renderLantai = (gedung, preselectId = '') => {
+            lantaiSelect.innerHTML = '';
+            if (!gedung) {
+                lantaiSelect.disabled = true;
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '-- Pilih Gedung dulu --';
+                lantaiSelect.appendChild(opt);
+                return;
+            }
+
+            const matches = list.filter((item) => item.gedung === gedung);
+            lantaiSelect.disabled = matches.length === 0;
+
+            if (matches.length === 1 && (matches[0].lantai === '-' || matches[0].lantai === '')) {
+                const opt = document.createElement('option');
+                opt.value = matches[0].id;
+                opt.textContent = matches[0].lantai_label || 'Tidak ada lantai (-)';
+                opt.selected = true;
+                lantaiSelect.appendChild(opt);
+                return;
+            }
+
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = matches.length ? '-- Pilih Lantai --' : '-- Tidak ada lantai --';
+            lantaiSelect.appendChild(placeholder);
+
+            matches.forEach((item) => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.lantai_label || item.lantai;
+                if (preselectId && String(item.id) === String(preselectId)) {
+                    opt.selected = true;
+                }
+                lantaiSelect.appendChild(opt);
+            });
+        };
+
+        gedungSelect.addEventListener('change', () => {
+            renderLantai(gedungSelect.value, '');
         });
     });
 });

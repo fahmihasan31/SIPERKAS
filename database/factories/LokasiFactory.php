@@ -11,7 +11,6 @@ class LokasiFactory extends Factory
         return [
             'gedung' => 'Gedung ' . fake()->randomElement(['A', 'B', 'C', 'D', 'Perpustakaan']),
             'lantai' => (string) fake()->numberBetween(1, 4),
-            'ruangan' => 'Ruang ' . fake()->unique()->numberBetween(101, 499),
         ];
     }
 }

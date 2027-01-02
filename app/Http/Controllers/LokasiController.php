@@ -29,7 +29,7 @@ class LokasiController extends Controller
 
         Lokasi::create($validated);
 
-        return redirect()->route('lokasi.index')->with('success', 'Lokasi berhasil ditambahkan.');
+        return redirect()->route('admin.master.index', ['tab' => 'lokasi'])->with('success', 'Lokasi berhasil ditambahkan.');
     }
 
     public function edit(Lokasi $lokasi)
@@ -43,7 +43,7 @@ class LokasiController extends Controller
 
         $lokasi->update($validated);
 
-        return redirect()->route('lokasi.index')->with('success', 'Lokasi berhasil diperbarui.');
+        return redirect()->route('admin.master.index', ['tab' => 'lokasi'])->with('success', 'Lokasi berhasil diperbarui.');
     }
 
     public function destroy(Lokasi $lokasi)
@@ -54,14 +54,16 @@ class LokasiController extends Controller
 
         $lokasi->delete();
 
-        return redirect()->route('lokasi.index')->with('success', 'Lokasi berhasil dihapus.');
+        return redirect()->route('admin.master.index', ['tab' => 'lokasi'])->with('success', 'Lokasi berhasil dihapus.');
     }
 
     private function validateLokasi(Request $request, ?int $ignoreId = null): array
     {
+        $lantaiInput = trim((string) $request->input('lantai', ''));
+        $request->merge(['lantai' => $lantaiInput === '' ? '-' : $lantaiInput]);
+
         $uniqueRule = Rule::unique('lokasi')->where(fn ($q) => $q
             ->where('gedung', $request->gedung)
-            ->where('lantai', $request->lantai)
         );
 
         if ($ignoreId) {
@@ -70,13 +72,11 @@ class LokasiController extends Controller
 
         return $request->validate([
             'gedung' => ['required', 'string', 'max:255'],
-            'lantai' => ['required', 'string', 'max:50'],
-            'ruangan' => ['required', 'string', 'max:255', $uniqueRule],
+            'lantai' => ['required', 'string', 'max:50', $uniqueRule],
         ], [
             'gedung.required' => 'Nama gedung wajib diisi.',
             'lantai.required' => 'Lantai wajib diisi.',
-            'ruangan.required' => 'Nama ruangan wajib diisi.',
-            'ruangan.unique' => 'Lokasi dengan kombinasi gedung, lantai, dan ruangan tersebut sudah ada.',
+            'lantai.unique' => 'Lokasi dengan kombinasi gedung dan lantai tersebut sudah ada.',
         ]);
     }
 }

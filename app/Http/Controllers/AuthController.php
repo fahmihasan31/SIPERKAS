@@ -41,10 +41,12 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $nama = Auth::user()->nama;
+
         return match (Auth::user()->role) {
-            'admin' => redirect()->route('admin.dashboard'),
-            'petugas' => redirect()->route('petugas.dashboard'),
-            default => redirect()->route('mahasiswa.dashboard'),
+            'admin' => redirect()->route('admin.dashboard')->with('success', "Selamat datang kembali, {$nama}!"),
+            'petugas' => redirect()->route('petugas.dashboard')->with('success', "Selamat datang kembali, {$nama}!"),
+            default => redirect()->route('mahasiswa.dashboard')->with('success', "Selamat datang kembali, {$nama}!"),
         };
     }
 
@@ -85,6 +87,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->route('mahasiswa.dashboard')
             ->with('success', 'Registrasi berhasil! Selamat datang di SIPERKAS.');
@@ -96,6 +99,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('success', 'Anda telah keluar dari SIPERKAS.');
     }
 }

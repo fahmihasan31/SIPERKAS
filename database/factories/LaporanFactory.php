@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -22,8 +21,8 @@ class LaporanFactory extends Factory
             'deskripsi' => fake()->paragraph(2),
             'status' => $status,
             'id_users' => User::where('role', 'mahasiswa')->inRandomOrder()->value('id') ?? User::factory()->mahasiswa(),
-            'id_kategori' => Kategori::inRandomOrder()->value('id') ?? Kategori::factory(),
             'id_lokasi' => Lokasi::inRandomOrder()->value('id') ?? Lokasi::factory(),
+            'ruangan' => 'Ruang ' . fake()->numberBetween(101, 499),
             'id_petugas' => $petugas,
         ];
     }

@@ -4,24 +4,33 @@
 
 @section('content')
     <h2 class="text-2xl font-bold text-slate-900">Selamat Datang Kembali</h2>
-    <p class="text-xs sm:text-sm text-slate-500 mt-1">Silakan masuk menggunakan akun mahasiswa SIPERKAS Anda.</p>
+    <p class="text-xs sm:text-sm text-slate-500 mt-1">Masuk menggunakan akun Admin, Petugas, atau Mahasiswa SIPERKAS Anda.</p>
 
-    <form id="siperkas-login-form"
-          data-url-mahasiswa="{{ route('mahasiswa.dashboard') }}"
-          class="mt-6 space-y-4">
+    @if ($errors->any())
+        <div class="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form action="{{ route('login.post') }}" method="POST" class="mt-6 space-y-4">
         @csrf
         <div>
             <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
-            <input type="email" id="email" name="email" value="budi@student.kampus.ac.id" required
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-brand"
-                   placeholder="nama@student.kampus.ac.id" />
+            <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
+                   class="w-full px-3.5 py-2.5 rounded-xl border @error('email') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
+                   placeholder="nama@kampus.ac.id" />
+            @error('email')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
             <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
             <div class="relative">
-                <input type="password" id="password" name="password" value="password123" required
-                       class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm ring-brand"
+                <input type="password" id="password" name="password" required
+                       class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border @error('password') border-rose-400 @else border-slate-300 @enderror text-sm ring-brand"
                        placeholder="••••••••" />
                 <button type="button" data-toggle-password="password" aria-label="Tampilkan password"
                         class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -34,6 +43,9 @@
                     </svg>
                 </button>
             </div>
+            @error('password')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <button type="submit"
@@ -46,14 +58,7 @@
     </form>
 
     <p class="mt-6 text-center text-xs sm:text-sm text-slate-600">
-        Belum punya akun?
+        Mahasiswa belum punya akun?
         <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline ml-1">Daftar</a>
     </p>
-
-    <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-        <a href="{{ route('mahasiswa.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
-            <span>Buka Preview Dashboard Mahasiswa</span>
-            <span>&rarr;</span>
-        </a>
-    </div>
 @endsection

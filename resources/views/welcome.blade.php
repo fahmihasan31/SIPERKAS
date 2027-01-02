@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>SIPERKAS — Portal Pelaporan Kerusakan Fasilitas Kampus</title>
+    <script>
+        (function(){var t=localStorage.getItem('siperkas_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='slate')?'dark':'light');})();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen antialiased" data-theme="academic">
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased" data-theme="light">
     {{-- Top Navigation --}}
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -24,20 +27,21 @@
             </a>
 
             <div class="flex items-center gap-2">
-                <div class="hidden md:inline-flex items-center gap-0.5 bg-slate-100 p-1 rounded-lg border border-slate-200 mr-1">
-                    <button type="button" data-theme-btn="academic" class="px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                        <span class="w-2 h-2 rounded-full bg-blue-500"></span><span>Biru</span>
-                    </button>
-                    <button type="button" data-theme-btn="slate" class="px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>Dark</span>
-                    </button>
-                    <button type="button" data-theme-btn="emerald" class="px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Emerald</span>
-                    </button>
-                </div>
+                <x-theme-toggle />
 
-                <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Masuk</a>
-                <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand hover-bg-brand shadow-xs transition">Daftar</a>
+                @auth
+                    @php
+                        $dashRoute = match (auth()->user()->role) {
+                            'admin' => route('admin.dashboard'),
+                            'petugas' => route('petugas.dashboard'),
+                            default => route('mahasiswa.dashboard'),
+                        };
+                    @endphp
+                    <a href="{{ $dashRoute }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand hover-bg-brand shadow-xs transition">Dashboard</a>
+                @else
+                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Masuk</a>
+                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand hover-bg-brand shadow-xs transition">Daftar</a>
+                @endauth
             </div>
         </div>
     </header>
@@ -55,19 +59,22 @@
             </h1>
 
             <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
-                Kirim laporan lengkap dengan foto, lokasi, dan kategori kerusakan. Pantau setiap tahapan dari <strong>Verifikasi</strong>, <strong>Diterima</strong>, <strong>Progress</strong>, hingga <strong>Selesai</strong> secara transparan.
+                Kirim laporan lengkap dengan nama kerusakan, foto, dan lokasi. Pantau setiap tahapan dari <strong>Verifikasi</strong>, <strong>Diterima</strong>, <strong>Progress</strong>, hingga <strong>Selesai</strong> secara transparan.
             </p>
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a href="{{ route('register') }}" class="px-6 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-sm font-semibold shadow-xs transition">
-                    Daftar Akun Mahasiswa
-                </a>
-                <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
-                    Masuk
-                </a>
-                <a href="{{ route('mahasiswa.dashboard') }}" class="px-5 py-2.5 rounded-xl bg-brand-soft text-brand text-sm font-semibold hover:opacity-90 transition">
-                    Preview Dashboard &rarr;
-                </a>
+                @auth
+                    <a href="{{ $dashRoute }}" class="px-6 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-sm font-semibold shadow-xs transition">
+                        Buka Dashboard Saya &rarr;
+                    </a>
+                @else
+                    <a href="{{ route('register') }}" class="px-6 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-sm font-semibold shadow-xs transition">
+                        Daftar Akun Mahasiswa
+                    </a>
+                    <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+                        Masuk
+                    </a>
+                @endauth
             </div>
         </div>
 
@@ -82,7 +89,7 @@
                 </div>
                 <h2 class="mt-4 font-bold text-base text-slate-900">Buat Laporan Mudah</h2>
                 <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
-                    Pilih lokasi dari daftar, tentukan kategori, unggah foto bukti, dan jelaskan kondisi kerusakan dalam satu form.
+                    Pilih gedung dan lantai, isi nama ruangan, unggah foto bukti, dan tambahkan detail deskripsi dalam satu form.
                 </p>
             </div>
 
@@ -115,5 +122,8 @@
     <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
         &copy; {{ date('Y') }} SIPERKAS &mdash; Sistem Pelaporan Kerusakan Fasilitas Kampus.
     </footer>
+
+    <x-flash-toast />
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 </body>
 </html>
